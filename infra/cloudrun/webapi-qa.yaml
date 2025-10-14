@@ -1,0 +1,76 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: login-api-proceso-mensajes-qa
+  labels:
+    cloud.googleapis.com/location: us-central1
+  annotations:
+    run.googleapis.com/ingress: all
+    run.googleapis.com/ingress-status: all
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: '0'
+        autoscaling.knative.dev/maxScale: '10'
+        run.googleapis.com/cpu-throttling: 'true'
+        run.googleapis.com/startup-cpu-boost: 'true'
+    spec:
+      containerConcurrency: 80
+      timeoutSeconds: 300
+      serviceAccountName: login-api-sa@PROJECT_ID.iam.gserviceaccount.com
+      containers:
+      - name: webapi
+        image: us-central1-docker.pkg.dev/PROJECT_ID/docker/login-api-proceso-mensajes:latest
+        ports:
+        - name: http1
+          containerPort: 8080
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "QA"
+        - name: ServiceName
+          value: "login-api-proceso-mensajes"
+        - name: ServiceVersion
+          value: "1.0.0"
+        - name: MongoDB__DatabaseName
+          value: "LoginRegistrationsQA"
+        - name: PubSub__TopicId
+          value: "login-registration-events-qa"
+        - name: PubSub__SubscriptionId
+          value: "login-registration-processor-qa"
+        - name: MongoDB__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: mongo-connection-string
+              key: latest
+        - name: GCP_PROJECT_ID
+          valueFrom:
+            secretKeyRef:
+              name: gcp-project-id
+              key: latest
+        resources:
+          limits:
+            cpu: '1'
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          timeoutSeconds: 3
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+
+
+
+
+
+

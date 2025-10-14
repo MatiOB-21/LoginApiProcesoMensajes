@@ -1,0 +1,111 @@
+### Login Registration API - HTTP Tests
+### These requests can be executed in VS Code with the REST Client extension
+### or in JetBrains IDEs with the built-in HTTP client
+
+@baseUrl = http://localhost:8080
+@contentType = application/json
+
+### Health Check - Liveness
+GET {{baseUrl}}/health
+Accept: {{contentType}}
+
+### Health Check - Readiness
+GET {{baseUrl}}/ready
+Accept: {{contentType}}
+
+### Health Check - Detailed
+GET {{baseUrl}}/health/detailed
+Accept: {{contentType}}
+
+### Swagger UI
+GET {{baseUrl}}/
+Accept: text/html
+
+### Submit Login Registration Directly (Success)
+POST {{baseUrl}}/api/v1/login-registrations/submit
+Content-Type: {{contentType}}
+X-Correlation-Id: test-correlation-{{$timestamp}}
+
+{
+  "email": "user@example.com",
+  "idAplicacion": "APP001",
+  "exito": true,
+  "glosa": "Login successful",
+  "ip": "192.168.1.100",
+  "fecha": "{{$datetime iso8601}}"
+}
+
+### Submit Login Registration Directly (Failed Login)
+POST {{baseUrl}}/api/v1/login-registrations/submit
+Content-Type: {{contentType}}
+X-Correlation-Id: test-correlation-{{$timestamp}}
+
+{
+  "email": "user@example.com",
+  "idAplicacion": "APP001",
+  "exito": false,
+  "glosa": "Invalid credentials",
+  "ip": "192.168.1.100",
+  "fecha": "{{$datetime iso8601}}"
+}
+
+### Submit with Invalid Email (Should fail validation)
+POST {{baseUrl}}/api/v1/login-registrations/submit
+Content-Type: {{contentType}}
+
+{
+  "email": "invalid-email",
+  "idAplicacion": "APP001",
+  "exito": true,
+  "glosa": "Test",
+  "ip": "192.168.1.100",
+  "fecha": "{{$datetime iso8601}}"
+}
+
+### Submit with Missing Required Fields (Should fail validation)
+POST {{baseUrl}}/api/v1/login-registrations/submit
+Content-Type: {{contentType}}
+
+{
+  "email": "user@example.com",
+  "exito": true
+}
+
+### Simulate Pub/Sub Push Message
+POST {{baseUrl}}/api/v1/login-registrations/process
+Content-Type: {{contentType}}
+X-Correlation-Id: pubsub-{{$timestamp}}
+
+{
+  "message": {
+    "data": "ewogICJlbWFpbCI6ICJ1c2VyQGV4YW1wbGUuY29tIiwKICAiaWRBcGxpY2FjaW9uIjogIkFQUDAwMSIsCiAgImV4aXRvIjogdHJ1ZSwKICAiZ2xvc2EiOiAiTG9naW4gc3VjY2Vzc2Z1bCIsCiAgImlwIjogIjE5Mi4xNjguMS4xMDAiLAogICJmZWNoYSI6ICIyMDI1LTEwLTEzVDEyOjAwOjAwWiIKfQ==",
+    "attributes": {
+      "source": "login-service"
+    },
+    "messageId": "test-message-id-{{$timestamp}}",
+    "publishTime": "{{$datetime iso8601}}"
+  },
+  "subscription": "projects/test-project/subscriptions/login-registration-processor"
+}
+
+### Notes:
+### 1. The base64 data in the Pub/Sub message above decodes to:
+### {
+###   "email": "user@example.com",
+###   "idAplicacion": "APP001",
+###   "exito": true,
+###   "glosa": "Login successful",
+###   "ip": "192.168.1.100",
+###   "fecha": "2025-10-13T12:00:00Z"
+### }
+###
+### 2. To encode your own payload, use: echo '{"email":"..."}' | base64
+###
+### 3. For production, Pub/Sub will send messages to /api/v1/login-registrations/process
+###    automatically via push subscription
+
+
+
+
+
+
