@@ -294,3 +294,5 @@ Write-Host "To stop services: docker-compose -f docker-compose.dev.yml down" -Fo
 
 
 
+
+

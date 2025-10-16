@@ -388,3 +388,5 @@ El único test que falla (Ready endpoint) es **esperado** en entorno local ya qu
 **El proyecto está listo para desplegar a Google Cloud Platform.** 🎉
 
 
+
+
